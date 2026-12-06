@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hy studio — Création de sites internet pour les entreprises</title>
+  <meta name="description" content="Hy studio conçoit et développe des sites internet professionnels pour les entreprises : sites institutionnels, e-commerce et applications web, performants, accessibles et conformes.">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Design tokens — design-system/hy-studio/pages/landing-sobre.md ===== */
+    :root {
+      --bg: #FFFFFF;
+      --bg-alt: #F8FAFC;
+      --ink: #0F172A;
+      --text: #1E293B;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --accent: #0369A1;
+      --dark: #0F172A;
+      --dark-2: #1E293B;
+      --dark-muted: #94A3B8;
+
+      --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      --container: 1180px;
+      --radius: 8px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --z-header: 50;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; font-family: var(--font); font-size: 1.0625rem; line-height: 1.65; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { color: var(--ink); margin: 0; line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; }
+    p { margin: 0; }
+    a { color: inherit; }
+    svg { display: block; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .container { width: min(100% - 2.5rem, var(--container)); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .skip-link { position: absolute; left: 1rem; top: -100px; z-index: 100; background: var(--ink); color: #fff; padding: .7rem 1.1rem; border-radius: var(--radius); text-decoration: none; }
+    .skip-link:focus { top: 1rem; }
+    .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .icon-sm { width: 18px; height: 18px; }
+
+    .label { font-family: var(--mono); font-size: .8125rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      min-height: 48px; padding: .75rem 1.4rem; border-radius: var(--radius); border: 1px solid transparent;
+      font-weight: 600; font-size: 1rem; text-decoration: none; cursor: pointer;
+      transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: var(--dark-2); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+    .btn-secondary:hover { border-color: var(--ink); }
+    .btn[disabled] { opacity: .65; cursor: not-allowed; }
+    .link-arrow { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); font-weight: 600; text-decoration: none; min-height: 44px; }
+    .link-arrow:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    /* ===== Header ===== */
+    .header { position: sticky; top: 0; z-index: var(--z-header); background: rgba(255,255,255,.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 72px; }
+    .logo { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.125rem; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 6px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+    .nav-links { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; color: var(--muted); font-weight: 500; font-size: .975rem; text-decoration: none; border-radius: 6px; transition: color .2s, background-color .2s; }
+    .nav-links a:hover { color: var(--ink); background: var(--bg-alt); }
+    .header .btn { min-height: 42px; padding: .5rem 1.1rem; font-size: .95rem; }
+    .menu-toggle { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; cursor: pointer; place-items: center; }
+    .mobile-menu { display: none; border-top: 1px solid var(--line); padding: .75rem 0 1.25rem; }
+    .mobile-menu.is-open { display: block; }
+    .mobile-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 .25rem; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 500; color: var(--ink); }
+    .mobile-menu .btn { margin-top: 1rem; width: 100%; border-bottom: 0; color: #fff; justify-content: center; }
+
+    /* ===== Hero ===== */
+    .hero { padding: clamp(4rem, 9vw, 7rem) 0 clamp(4rem, 8vw, 6rem); border-bottom: 1px solid var(--line); }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+    .hero h1 { font-size: clamp(2.25rem, 4.6vw, 3.6rem); font-weight: 600; letter-spacing: -0.03em; margin: 1.25rem 0 1.5rem; max-width: 18ch; }
+    .hero-lead { font-size: 1.1875rem; color: var(--muted); max-width: 52ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
+    .assurances { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; margin: 2.25rem 0 0; padding: 0; list-style: none; font-size: .95rem; color: var(--muted); }
+    .assurances li { display: inline-flex; align-items: center; gap: .5rem; }
+    .assurances .icon { color: var(--ink); }
+
+    /* Hero visual: monochrome wireframe */
+    .hero-visual { position: relative; }
+    .frame { border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 20px 40px -24px rgba(15,23,42,.25); overflow: hidden; }
+    .frame-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+    .frame-bar i { width: 9px; height: 9px; border-radius: 99px; background: var(--line-strong); }
+    .frame-bar span { margin-left: 12px; font-family: var(--mono); font-size: .72rem; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 10px; }
+    .frame-body { padding: 26px; display: grid; gap: 18px; }
+    .wf-nav { display: flex; justify-content: space-between; align-items: center; }
+    .wf-nav b { width: 70px; height: 10px; background: var(--ink); border-radius: 2px; }
+    .wf-nav span { display: flex; gap: 10px; }
+    .wf-nav span i { width: 36px; height: 6px; background: var(--line-strong); border-radius: 2px; }
+    .wf-h { height: 16px; width: 82%; background: var(--ink); border-radius: 3px; }
+    .wf-h.short { width: 55%; }
+    .wf-p { height: 7px; background: var(--line); border-radius: 2px; }
+    .wf-p.s { width: 70%; }
+    .wf-btn { width: 110px; height: 30px; border-radius: 5px; background: var(--accent); }
+    .wf-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .wf-cards div { height: 74px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-alt); }
+    .metric-card {
+      position: absolute; left: -28px; bottom: -28px; background: #fff; border: 1px solid var(--line-strong); border-radius: 10px;
+      padding: 14px 18px; display: grid; gap: 2px; box-shadow: 0 12px 30px -16px rgba(15,23,42,.3);
+    }
+    .metric-card small { font-size: .78rem; color: var(--muted); }
+    .metric-card strong { font-size: 1.5rem; color: var(--ink); font-weight: 600; letter-spacing: -0.02em; }
+    .metric-card .bar { height: 4px; background: var(--line); border-radius: 9px; margin-top: 6px; overflow: hidden; }
+    .metric-card .bar i { display: block; height: 100%; width: 96%; background: var(--accent); }
+
+    /* ===== Sectors band ===== */
+    .sectors { padding: 1.75rem 0; background: var(--bg-alt); border-bottom: 1px solid var(--line); }
+    .sectors-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2.5rem; }
+    .sectors p { font-size: .9rem; color: var(--muted); }
+    .sectors ul { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: none; margin: 0; padding: 0; }
+    .sectors li { font-weight: 600; color: var(--ink); font-size: .975rem; }
+
+    /* ===== Sections ===== */
+    section { padding: clamp(4.5rem, 9vw, 7rem) 0; }
+    .section-alt { background: var(--bg-alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; align-items: end; margin-bottom: 3.5rem; }
+    .section-head h2 { font-size: clamp(1.875rem, 3.4vw, 2.625rem); margin-top: .9rem; max-width: 20ch; }
+    .section-head p { color: var(--muted); max-width: 50ch; }
+
+    /* ===== Expertise ===== */
+    .expertise { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .exp { padding: 2rem 1.75rem 2.25rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; transition: background-color .2s; }
+    .exp:hover { background: var(--bg-alt); }
+    .exp-icon { width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius); display: grid; place-items: center; color: var(--ink); margin-bottom: 1.5rem; }
+    .exp h3 { font-size: 1.1875rem; margin-bottom: .6rem; }
+    .exp p { color: var(--muted); font-size: .98rem; }
+    .exp ul { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: .93rem; color: var(--text); }
+    .exp li { display: flex; gap: .55rem; align-items: baseline; }
+    .exp li::before { content: ""; width: 5px; height: 5px; background: var(--ink); flex-shrink: 0; transform: translateY(-2px); }
+
+    /* ===== Case studies ===== */
+    .cases { display: grid; gap: 1.25rem; }
+    .case { display: grid; grid-template-columns: 1.1fr 1.4fr 1.2fr; gap: 2rem; padding: 2rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); align-items: start; transition: border-color .2s; }
+    .case:hover { border-color: var(--line-strong); }
+    .case-id .label { color: var(--muted); }
+    .case-id h3 { font-size: 1.375rem; margin: .5rem 0 .35rem; }
+    .case-id p { font-size: .93rem; color: var(--muted); }
+    .case-body dt { font-size: .8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .case-body dd { margin: .25rem 0 1rem; font-size: .98rem; }
+    .case-body dd:last-child { margin-bottom: 0; }
+    .case-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; border-left: 1px solid var(--line); padding-left: 2rem; }
+    .case-metrics div { display: grid; gap: .15rem; }
+    .case-metrics strong { font-size: 1.875rem; font-weight: 600; color: var(--ink); letter-spacing: -0.03em; line-height: 1.1; }
+    .case-metrics span { font-size: .875rem; color: var(--muted); line-height: 1.4; }
+
+    /* ===== Process ===== */
+    .process { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .step { position: relative; padding: 0 1.75rem 0 0; }
+    .step-head { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+    .step-num { width: 40px; height: 40px; border-radius: 99px; border: 1px solid var(--ink); display: grid; place-items: center; font-family: var(--mono); font-size: .875rem; color: var(--ink); background: #fff; flex-shrink: 0; position: relative; z-index: 1; }
+    .step-head::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+    .step:last-child .step-head::after { display: none; }
+    .step h3 { font-size: 1.125rem; margin-bottom: .5rem; }
+    .step p { color: var(--muted); font-size: .96rem; }
+    .step .duration { display: block; margin-top: .9rem; font-family: var(--mono); font-size: .8125rem; color: var(--text); }
+
+    /* ===== Commitments ===== */
+    .commitments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .commit { padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .commit .icon { color: var(--ink); margin-bottom: 1.1rem; }
+    .commit h3 { font-size: 1.0625rem; margin-bottom: .45rem; }
+    .commit p { font-size: .94rem; color: var(--muted); }
+
+    /* ===== Pricing ===== */
+    .pricing { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+    .plan { padding: 2.25rem 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .plan + .plan { border-left: 1px solid var(--line); }
+    .plan.recommended { background: var(--bg-alt); box-shadow: inset 0 3px 0 var(--ink); }
+    .plan-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 28px; }
+    .plan h3 { font-size: 1.25rem; }
+    .plan .tag { font-size: .78rem; font-weight: 600; padding: .2rem .6rem; border-radius: 4px; background: var(--ink); color: #fff; white-space: nowrap; }
+    .plan .desc { color: var(--muted); font-size: .96rem; min-height: 3.2em; }
+    .price { font-size: 2.25rem; font-weight: 600; color: var(--ink); letter-spacing: -0.03em; line-height: 1; }
+    .price small { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-bottom: .4rem; }
+    .price span { font-size: 1rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+    .plan ul { list-style: none; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .7rem; flex: 1; font-size: .96rem; }
+    .plan li { display: flex; gap: .6rem; align-items: flex-start; }
+    .plan li .icon { color: var(--ink); margin-top: 3px; }
+    .plan .btn { width: 100%; }
+    .pricing-note { margin-top: 1.25rem; font-size: .9rem; color: var(--muted); }
+
+    /* ===== FAQ ===== */
+    .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 4rem; align-items: start; }
+    .faq-intro { position: sticky; top: 110px; }
+    .faq-intro h2 { font-size: clamp(1.875rem, 3.4vw, 2.625rem); margin: .9rem 0 1rem; }
+    .faq-intro p { color: var(--muted); }
+    .faq { border-top: 1px solid var(--line); }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.35rem 0; font-weight: 600; color: var(--ink); font-size: 1.0625rem; min-height: 44px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary .icon { transition: transform .2s var(--ease); color: var(--muted); }
+    .faq details[open] summary .icon { transform: rotate(180deg); }
+    .faq details p { padding: 0 2.5rem 1.5rem 0; color: var(--muted); max-width: 68ch; }
+
+    /* ===== Contact ===== */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+    .contact h2 { font-size: clamp(1.875rem, 3.4vw, 2.625rem); margin: .9rem 0 1.25rem; }
+    .contact-lead { color: var(--muted); max-width: 44ch; }
+    .contact-info { margin: 2.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .contact-info li { display: flex; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+    .contact-info .icon { color: var(--ink); margin-top: 2px; }
+    .contact-info small { display: block; font-size: .85rem; color: var(--muted); }
+    .contact-info a, .contact-info b { font-weight: 600; color: var(--ink); text-decoration: none; }
+    .contact-info a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .form { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.5rem, 3vw, 2.25rem); display: grid; gap: 1.1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field { display: grid; gap: .4rem; align-content: start; }
+    .field label { font-weight: 500; font-size: .95rem; color: var(--ink); }
+    .field label .opt { font-weight: 400; color: var(--muted); }
+    .field input, .field select, .field textarea { width: 100%; min-height: 46px; padding: .65rem .9rem; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; font-size: 1rem; transition: border-color .2s, box-shadow .2s; }
+    .field textarea { min-height: 130px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(3,105,161,.15); }
+    .field [aria-invalid="true"] { border-color: #B91C1C; }
+    .error { color: #B91C1C; font-size: .875rem; min-height: 1.2em; }
+    .consent { display: flex; gap: .65rem; align-items: flex-start; font-size: .9rem; color: var(--muted); }
+    .consent input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ink); flex-shrink: 0; }
+    .form .btn { width: 100%; }
+    .form-success { display: none; text-align: center; padding: 2.5rem 1.5rem; }
+    .form-success.is-visible { display: grid; gap: .6rem; justify-items: center; }
+    .form-success .check { width: 52px; height: 52px; border-radius: 99px; border: 1px solid var(--ink); display: grid; place-items: center; color: var(--ink); margin-bottom: .5rem; }
+    .form-success h3 { font-size: 1.375rem; }
+    .form-success p { color: var(--muted); }
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 99px; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Footer ===== */
+    footer { background: var(--dark); color: var(--dark-muted); padding: 4rem 0 2rem; font-size: .95rem; }
+    .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2.5rem; padding-bottom: 3rem; border-bottom: 1px solid #334155; }
+    footer .logo { color: #fff; }
+    footer .logo-mark { background: #fff; color: var(--ink); }
+    .footer-about { margin-top: 1rem; max-width: 34ch; }
+    footer h3 { color: #fff; font-size: .875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .9rem; }
+    footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+    footer ul a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; transition: color .2s; }
+    footer ul a:hover { color: #fff; }
+    .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-top: 1.75rem; font-size: .875rem; }
+
+    /* ===== Reveal (subtle) ===== */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .no-js .reveal { opacity: 1; transform: none; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .commitments { grid-template-columns: repeat(2, 1fr); }
+      .case { grid-template-columns: 1fr 1fr; }
+      .case-metrics { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1.5rem; grid-template-columns: repeat(4, 1fr); }
+      .process { grid-template-columns: repeat(2, 1fr); row-gap: 2.5rem; }
+      .step:nth-child(2) .step-head::after { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 880px) {
+      .nav-links, .header .btn-primary { display: none; }
+      .menu-toggle { display: grid; }
+      .hero-grid, .section-head, .faq-grid, .contact-grid { grid-template-columns: 1fr; }
+      .hero-visual { max-width: 520px; margin: 0 auto 1.5rem; width: 100%; }
+      .metric-card { left: auto; right: 12px; bottom: -24px; }
+      .faq-intro { position: static; }
+      .expertise { grid-template-columns: 1fr 1fr; }
+      .pricing { grid-template-columns: 1fr; }
+      .plan + .plan { border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 600px) {
+      .expertise, .commitments, .process { grid-template-columns: 1fr; }
+      .step .step-head::after { display: none; }
+      .case { grid-template-columns: 1fr; padding: 1.5rem; gap: 1.25rem; }
+      .case-metrics { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .wf-cards div { height: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="no-js">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <!-- Icon sprite (Lucide-style, 24×24) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></symbol>
+    <symbol id="i-access" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.5"/><path d="M5 8h14M12 8v6M9 21l3-7 3 7"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  </svg>
+
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#top" class="logo" aria-label="Hy studio, retour en haut"><span class="logo-mark" aria-hidden="true">Hy</span>Hy studio</a>
+        <nav aria-label="Navigation principale">
+          <ul class="nav-links">
+            <li><a href="#expertise">Expertise</a></li>
+            <li><a href="#references">Références</a></li>
+            <li><a href="#methode">Méthode</a></li>
+            <li><a href="#tarifs">Tarifs</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <a href="#contact" class="btn btn-primary">Demander un devis</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Ouvrir le menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="#expertise">Expertise</a>
+        <a href="#references">Références</a>
+        <a href="#methode">Méthode</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact" class="btn btn-primary">Demander un devis</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== Hero ===== -->
+    <div id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="label">Studio de création de sites internet</span>
+          <h1>Des sites internet conçus pour servir vos objectifs d'entreprise.</h1>
+          <p class="hero-lead">Hy studio accompagne les entreprises et les professionnels dans la conception, le développement et la maintenance de leur site : institutionnel, e-commerce ou application métier.</p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn-primary">Demander un devis <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a href="#references" class="btn btn-secondary">Voir nos références</a>
+          </div>
+          <ul class="assurances">
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Devis gratuit sous 48&nbsp;h</li>
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Un interlocuteur dédié</li>
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Conforme RGPD</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>votre-entreprise.fr</span></div>
+            <div class="frame-body">
+              <div class="wf-nav"><b></b><span><i></i><i></i><i></i><i></i></span></div>
+              <div style="display:grid;gap:10px;margin-top:10px"><div class="wf-h"></div><div class="wf-h short"></div></div>
+              <div style="display:grid;gap:7px"><div class="wf-p"></div><div class="wf-p s"></div></div>
+              <div class="wf-btn"></div>
+              <div class="wf-cards"><div></div><div></div><div></div></div>
+            </div>
+          </div>
+          <div class="metric-card">
+            <small>Performance mobile</small>
+            <strong>96 / 100</strong>
+            <div class="bar"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Secteurs ===== -->
+    <div class="sectors">
+      <div class="container sectors-inner">
+        <p>Nous accompagnons notamment :</p>
+        <ul>
+          <li>Professions libérales</li>
+          <li>PME &amp; ETI</li>
+          <li>Commerce &amp; distribution</li>
+          <li>Industrie</li>
+          <li>Associations</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== Expertise ===== -->
+    <section id="expertise" aria-labelledby="expertise-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="label">Expertise</span>
+            <h2 id="expertise-title">Un accompagnement complet, de la stratégie à la maintenance.</h2>
+          </div>
+          <p>Chaque projet est mené par une équipe resserrée, avec des méthodes éprouvées et un cadre clair : périmètre, planning et budget définis dès le départ.</p>
+        </div>
+        <div class="expertise">
+          <article class="exp reveal">
+            <span class="exp-icon"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></span>
+            <h3>Sites institutionnels</h3>
+            <p>Présenter votre entreprise, vos services et vos équipes avec clarté et crédibilité.</p>
+            <ul><li>Arborescence et contenus</li><li>CMS administrable</li><li>Multilingue</li></ul>
+          </article>
+          <article class="exp reveal">
+            <span class="exp-icon"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg></span>
+            <h3>E-commerce</h3>
+            <p>Des boutiques en ligne fiables, intégrées à vos outils de gestion.</p>
+            <ul><li>Shopify, WooCommerce</li><li>Paiement et logistique</li><li>Connexion ERP / CRM</li></ul>
+          </article>
+          <article class="exp reveal">
+            <span class="exp-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <h3>Applications web</h3>
+            <p>Espaces clients, outils internes et plateformes métier développés sur mesure.</p>
+            <ul><li>Espaces sécurisés</li><li>Tableaux de bord</li><li>API et intégrations</li></ul>
+          </article>
+          <article class="exp reveal">
+            <span class="exp-icon"><svg class="icon" aria-hidden="true"><use href="#i-layout"/></svg></span>
+            <h3>UX &amp; design d'interface</h3>
+            <p>Des parcours pensés pour vos utilisateurs, validés sur maquettes avant développement.</p>
+            <ul><li>Ateliers et parcours</li><li>Maquettes Figma</li><li>Design system</li></ul>
+          </article>
+          <article class="exp reveal">
+            <span class="exp-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+            <h3>Référencement</h3>
+            <p>Une visibilité durable sur les moteurs de recherche, fondée sur la technique et le contenu.</p>
+            <ul><li>Audit SEO</li><li>Optimisation technique</li><li>Suivi et reporting</li></ul>
+          </article>
+          <article class="exp reveal">
+            <span class="exp-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+            <h3>Maintenance &amp; hébergement</h3>
+            <p>Un site à jour, sauvegardé et surveillé, avec un support réactif.</p>
+            <ul><li>Mises à jour de sécurité</li><li>Sauvegardes quotidiennes</li><li>Support sous 24&nbsp;h</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Références ===== -->
+    <section id="references" class="section-alt" aria-labelledby="references-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="label">Références</span>
+            <h2 id="references-title">Des résultats mesurables pour nos clients.</h2>
+          </div>
+          <p>Quelques projets récents, présentés avec leur contexte, notre intervention et les résultats obtenus.</p>
+        </div>
+        <div class="cases">
+          <article class="case reveal">
+            <div class="case-id">
+              <span class="label">Cabinet de conseil</span>
+              <h3>Atlas Conseil</h3>
+              <p>Refonte du site institutionnel</p>
+            </div>
+            <dl class="case-body">
+              <dt>Enjeu</dt><dd>Un site vieillissant qui ne générait plus de demandes de rendez-vous.</dd>
+              <dt>Intervention</dt><dd>Nouvelle arborescence, rédaction des pages expertise, design et développement.</dd>
+            </dl>
+            <div class="case-metrics">
+              <div><strong>×2,4</strong><span>demandes de contact</span></div>
+              <div><strong>−58 %</strong><span>temps de chargement</span></div>
+            </div>
+          </article>
+          <article class="case reveal">
+            <div class="case-id">
+              <span class="label">Commerce</span>
+              <h3>Maison Lune</h3>
+              <p>Boutique en ligne et click &amp; collect</p>
+            </div>
+            <dl class="case-body">
+              <dt>Enjeu</dt><dd>Vendre en ligne sans alourdir la gestion quotidienne de la boutique.</dd>
+              <dt>Intervention</dt><dd>Boutique Shopify, synchronisation des stocks, parcours de commande simplifié.</dd>
+            </dl>
+            <div class="case-metrics">
+              <div><strong>+35 %</strong><span>chiffre d'affaires en 6 mois</span></div>
+              <div><strong>3,1 %</strong><span>taux de conversion</span></div>
+            </div>
+          </article>
+          <article class="case reveal">
+            <div class="case-id">
+              <span class="label">Logistique</span>
+              <h3>Flotte</h3>
+              <p>Application de suivi de flotte</p>
+            </div>
+            <dl class="case-body">
+              <dt>Enjeu</dt><dd>Des tableurs dispersés pour suivre l'entretien de 120 véhicules.</dd>
+              <dt>Intervention</dt><dd>Application web sur mesure avec alertes, historique et export comptable.</dd>
+            </dl>
+            <div class="case-metrics">
+              <div><strong>6 h</strong><span>gagnées par semaine</span></div>
+              <div><strong>100 %</strong><span>des échéances suivies</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Méthode ===== -->
+    <section id="methode" aria-labelledby="methode-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="label">Méthode</span>
+            <h2 id="methode-title">Une démarche structurée, des étapes validées avec vous.</h2>
+          </div>
+          <p>Un point d'avancement chaque semaine et une validation formelle à chaque étape : vous gardez la maîtrise du projet du début à la fin.</p>
+        </div>
+        <ol class="process">
+          <li class="step reveal">
+            <div class="step-head"><span class="step-num">01</span></div>
+            <h3>Cadrage</h3>
+            <p>Analyse de vos objectifs, de vos utilisateurs et de l'existant. Rédaction du cahier des charges.</p>
+            <span class="duration">Semaine 1</span>
+          </li>
+          <li class="step reveal">
+            <div class="step-head"><span class="step-num">02</span></div>
+            <h3>Conception</h3>
+            <p>Arborescence, maquettes des pages clés et charte d'interface, soumises à votre validation.</p>
+            <span class="duration">Semaines 2–3</span>
+          </li>
+          <li class="step reveal">
+            <div class="step-head"><span class="step-num">03</span></div>
+            <h3>Développement</h3>
+            <p>Intégration, tests sur tous les supports, contrôle de la performance et de l'accessibilité.</p>
+            <span class="duration">Semaines 3–6</span>
+          </li>
+          <li class="step reveal">
+            <div class="step-head"><span class="step-num">04</span></div>
+            <h3>Mise en ligne &amp; suivi</h3>
+            <p>Déploiement, formation de vos équipes et accompagnement dans la durée.</p>
+            <span class="duration">Semaine 6 et après</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== Engagements ===== -->
+    <section class="section-alt" aria-labelledby="engagements-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="label">Nos engagements</span>
+            <h2 id="engagements-title">Des standards de qualité non négociables.</h2>
+          </div>
+        </div>
+        <div class="commitments">
+          <div class="commit reveal"><svg class="icon" aria-hidden="true"><use href="#i-access"/></svg><h3>Accessibilité</h3><p>Sites conçus selon les recommandations WCAG 2.2 / RGAA, utilisables par tous.</p></div>
+          <div class="commit reveal"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg><h3>Performance</h3><p>Objectif de score Lighthouse supérieur à 90 sur mobile, contrôlé avant livraison.</p></div>
+          <div class="commit reveal"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><h3>Sécurité &amp; RGPD</h3><p>Hébergement sécurisé, gestion des consentements et protection des données.</p></div>
+          <div class="commit reveal"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><h3>Propriété</h3><p>Vous êtes propriétaire de votre site, de votre nom de domaine et de vos contenus.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Tarifs ===== -->
+    <section id="tarifs" aria-labelledby="tarifs-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="label">Tarifs</span>
+            <h2 id="tarifs-title">Des formules claires, un devis détaillé.</h2>
+          </div>
+          <p>Les tarifs ci-dessous sont indicatifs. Chaque projet fait l'objet d'une proposition chiffrée après un premier échange.</p>
+        </div>
+        <div class="pricing reveal">
+          <article class="plan">
+            <div class="plan-top"><h3>Essentiel</h3></div>
+            <p class="desc">Un site vitrine professionnel pour présenter votre activité.</p>
+            <p class="price"><small>À partir de</small>1&nbsp;500&nbsp;€ <span>HT</span></p>
+            <ul>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Jusqu'à 5 pages</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Design adapté à votre identité</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Optimisation SEO de base</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Formulaire de contact</li>
+            </ul>
+            <a href="#contact" class="btn btn-secondary" data-offer="Essentiel">Demander un devis</a>
+          </article>
+          <article class="plan recommended">
+            <div class="plan-top"><h3>Professionnel</h3><span class="tag">Recommandé</span></div>
+            <p class="desc">Un site sur mesure pour développer votre activité en ligne.</p>
+            <p class="price"><small>À partir de</small>3&nbsp;900&nbsp;€ <span>HT</span></p>
+            <ul>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Jusqu'à 15 pages</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Maquettes sur mesure</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>CMS et formation</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>SEO avancé et statistiques</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>3 mois de maintenance inclus</li>
+            </ul>
+            <a href="#contact" class="btn btn-primary" data-offer="Professionnel">Demander un devis</a>
+          </article>
+          <article class="plan">
+            <div class="plan-top"><h3>Sur mesure</h3></div>
+            <p class="desc">E-commerce, application web ou projet aux besoins spécifiques.</p>
+            <p class="price"><small>Sur</small>devis</p>
+            <ul>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Cahier des charges dédié</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Intégrations ERP, CRM, API</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Espaces sécurisés</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Contrat de maintenance</li>
+            </ul>
+            <a href="#contact" class="btn btn-secondary" data-offer="Sur mesure">Nous consulter</a>
+          </article>
+        </div>
+        <p class="pricing-note">Maintenance et hébergement disponibles à partir de 49&nbsp;€ HT / mois.</p>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section id="faq" class="section-alt" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-intro reveal">
+          <span class="label">FAQ</span>
+          <h2 id="faq-title">Les réponses à vos questions.</h2>
+          <p>Vous ne trouvez pas votre réponse&nbsp;? <a href="#contact" class="link-arrow" style="min-height:auto">Contactez-nous</a></p>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>Quels sont les délais de réalisation&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <p>Un site vitrine est généralement livré en 4 à 6 semaines. Les projets e-commerce ou sur mesure font l'objet d'un planning détaillé dans la proposition commerciale.</p>
+          </details>
+          <details>
+            <summary>Pourrons-nous mettre à jour le site en interne&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <p>Oui. Le site est livré avec un outil d'administration et une formation de vos équipes, accompagnée d'un guide d'utilisation.</p>
+          </details>
+          <details>
+            <summary>Qui est propriétaire du site&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <p>Vous. Le nom de domaine, les contenus et le code source vous appartiennent à l'issue du projet.</p>
+          </details>
+          <details>
+            <summary>Proposez-vous un contrat de maintenance&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <p>Oui : mises à jour de sécurité, sauvegardes, surveillance, hébergement et petites évolutions, dans le cadre d'un forfait mensuel sans engagement de durée.</p>
+          </details>
+          <details>
+            <summary>Quelles sont les modalités de paiement&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <p>Un acompte de 40&nbsp;% à la commande, 30&nbsp;% à la validation des maquettes et le solde à la mise en ligne.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <span class="label">Contact</span>
+          <h2 id="contact-title">Parlons de votre projet.</h2>
+          <p class="contact-lead">Décrivez-nous votre besoin. Nous revenons vers vous sous 48&nbsp;h ouvrées avec une première analyse et une proposition de rendez-vous.</p>
+          <ul class="contact-info">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><div><small>E-mail</small><a href="mailto:contact@hy-studio.fr">contact@hy-studio.fr</a></div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><div><small>Téléphone</small><a href="tel:+33100000000">01 00 00 00 00</a></div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><div><small>Horaires</small><b>Du lundi au vendredi, 9&nbsp;h – 18&nbsp;h</b></div></li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <form class="form" id="contact-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="name">Nom et prénom</label>
+                <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+                <p class="error" id="name-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="company">Entreprise <span class="opt">(facultatif)</span></label>
+                <input id="company" name="company" type="text" autocomplete="organization">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="email">E-mail professionnel</label>
+                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
+                <p class="error" id="email-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="type">Type de projet</label>
+                <select id="type" name="type">
+                  <option>Site institutionnel</option>
+                  <option>E-commerce</option>
+                  <option>Application web</option>
+                  <option>Refonte</option>
+                  <option>Maintenance</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="message">Votre besoin</label>
+              <textarea id="message" name="message" required aria-describedby="message-error" placeholder="Contexte, objectifs, échéances…"></textarea>
+              <p class="error" id="message-error" aria-live="polite"></p>
+            </div>
+            <label class="consent"><input type="checkbox" name="consent" id="consent" required aria-describedby="consent-error">J'accepte que mes données soient utilisées pour être recontacté·e au sujet de ma demande.</label>
+            <p class="error" id="consent-error" aria-live="polite" style="margin-top:-.75rem"></p>
+            <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+          </form>
+
+          <div class="form form-success" id="form-success" role="status" tabindex="-1">
+            <span class="check"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h3>Demande envoyée</h3>
+            <p>Merci. Nous revenons vers vous sous 48&nbsp;h ouvrées.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="logo"><span class="logo-mark" aria-hidden="true">Hy</span>Hy studio</a>
+          <p class="footer-about">Conception et développement de sites internet pour les entreprises et les professionnels.</p>
+        </div>
+        <div>
+          <h3>Expertise</h3>
+          <ul><li><a href="#expertise">Sites institutionnels</a></li><li><a href="#expertise">E-commerce</a></li><li><a href="#expertise">Applications web</a></li><li><a href="#expertise">Maintenance</a></li></ul>
+        </div>
+        <div>
+          <h3>Studio</h3>
+          <ul><li><a href="#references">Références</a></li><li><a href="#methode">Méthode</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#faq">FAQ</a></li></ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul><li><a href="mailto:contact@hy-studio.fr">contact@hy-studio.fr</a></li><li><a href="tel:+33100000000">01 00 00 00 00</a></li><li><a href="#contact">Demander un devis</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> Hy studio. Tous droits réservés.</p>
+        <p><a href="#top" style="text-decoration:none">Mentions légales</a> · <a href="#top" style="text-decoration:none">Politique de confidentialité</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.body.classList.remove('no-js');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Mobile menu
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+    const setMenu = (open) => {
+      menu.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      toggle.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu');
+    };
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); toggle.focus(); } });
+
+    // Subtle scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      reveals.forEach(el => el.classList.add('is-visible'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); } });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      reveals.forEach(el => io.observe(el));
+    }
+
+    // Pricing buttons prefill the form
+    document.querySelectorAll('[data-offer]').forEach(btn => btn.addEventListener('click', () => {
+      const msg = document.getElementById('message');
+      if (!msg.value) msg.value = `Bonjour, nous souhaiterions un devis pour la formule ${btn.dataset.offer}. `;
+    }));
+
+    // Contact form validation (front-end only: connect to your backend or a form service)
+    const form = document.getElementById('contact-form');
+    const success = document.getElementById('form-success');
+    const rules = {
+      name: f => f.value.trim().length >= 2 || 'Indiquez votre nom.',
+      email: f => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()) || 'Indiquez une adresse e-mail valide.',
+      message: f => f.value.trim().length >= 10 || 'Décrivez votre besoin (10 caractères minimum).',
+      consent: f => f.checked || 'Votre accord est nécessaire pour traiter la demande.'
+    };
+    const validate = (field) => {
+      const result = rules[field.name](field);
+      const ok = result === true;
+      field.setAttribute('aria-invalid', String(!ok));
+      document.getElementById(`${field.name}-error`).textContent = ok ? '' : result;
+      return ok;
+    };
+    Object.keys(rules).forEach(name => {
+      const field = form.elements[name];
+      field.addEventListener('blur', () => { if (field.value && field.type !== 'checkbox') validate(field); });
+      field.addEventListener(field.type === 'checkbox' ? 'change' : 'input', () => { if (field.getAttribute('aria-invalid') === 'true') validate(field); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = Object.keys(rules).map(n => form.elements[n]);
+      const results = fields.map(validate);
+      const firstInvalid = fields[results.indexOf(false)];
+      if (firstInvalid) { firstInvalid.focus(); return; }
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Envoi en cours…';
+      setTimeout(() => { form.style.display = 'none'; success.classList.add('is-visible'); success.focus(); }, 900);
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
