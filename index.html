@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hy studio — Studio de création de sites internet</title>
+  <meta name="description" content="Hy studio conçoit, développe et fait vivre des sites internet sur mesure : sites vitrines, e-commerce et applications web rapides, accessibles et pensés pour convertir.">
+  <meta name="theme-color" content="#0B0B0F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Design tokens (design-system/hy-studio) ===== */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --ink: #0B0B0F;
+      --muted: #4B5563;
+      --line: #E4E4DE;
+      --accent: #EC4899;        /* fills, with ink text on top */
+      --accent-ink: #BE185D;    /* accent used as text on light bg (≥ 4.5:1) */
+      --accent-soft: #FCE7F3;
+      --dark: #0B0B0F;
+      --dark-muted: #A1A1AA;
+
+      --font-head: "Archivo", system-ui, sans-serif;
+      --font-body: "Space Grotesk", system-ui, sans-serif;
+
+      --type-giant: clamp(3rem, 9.5vw, 9rem);
+      --type-xl: clamp(2.25rem, 5.5vw, 4.5rem);
+      --type-lg: clamp(1.5rem, 2.6vw, 2rem);
+
+      --radius: 20px;
+      --radius-sm: 12px;
+      --container: 1200px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+
+      --z-nav: 50;
+      --z-menu: 40;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; }
+    h1, h2, h3 { font-family: var(--font-head); line-height: 1.02; margin: 0; letter-spacing: -0.035em; }
+    p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
+
+    .container { width: min(100% - 2.5rem, var(--container)); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .skip-link { position: absolute; left: 1rem; top: -100px; z-index: 100; background: var(--ink); color: #fff; padding: .75rem 1.25rem; border-radius: 999px; text-decoration: none; }
+    .skip-link:focus { top: 1rem; }
+
+    .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .icon-sm { width: 18px; height: 18px; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-size: .8125rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--accent); }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+      min-height: 48px; padding: .8rem 1.5rem; border-radius: 999px; border: 2px solid transparent;
+      font-weight: 600; text-decoration: none; cursor: pointer;
+      transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: var(--accent); color: var(--ink); }
+    .btn-ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { background: var(--ink); color: #fff; }
+    .btn-accent { background: var(--accent); color: var(--ink); }
+    .btn-accent:hover { background: #fff; }
+    .btn .icon { transition: transform .2s var(--ease); }
+    .btn:hover .icon { transform: translate(2px, -2px); }
+    .btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+    /* ===== Floating navbar ===== */
+    .nav-wrap { position: fixed; top: 1rem; left: 1rem; right: 1rem; z-index: var(--z-nav); }
+    .nav {
+      max-width: var(--container); margin-inline: auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .55rem .55rem .55rem 1.25rem;
+      background: rgba(255, 255, 255, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: 999px;
+      transition: box-shadow .25s var(--ease);
+    }
+    .nav.is-scrolled { box-shadow: 0 10px 30px -12px rgba(11, 11, 15, .18); }
+    .logo { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--font-head); font-weight: 900; font-size: 1.25rem; letter-spacing: -0.04em; text-decoration: none; }
+    .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--ink); color: var(--accent); display: grid; place-items: center; font-size: .95rem; }
+    .nav-links { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+    .nav-links a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+      text-decoration: none; font-weight: 500; color: var(--muted); transition: color .2s, background-color .2s;
+    }
+    .nav-links a:hover { color: var(--ink); background: #F1F1EC; }
+    .nav .btn { min-height: 44px; padding: .55rem 1.2rem; }
+    .menu-toggle { display: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; place-items: center; }
+
+    .mobile-menu {
+      position: fixed; inset: 0; z-index: var(--z-menu); background: var(--bg);
+      padding: 7rem 1.5rem 2rem; display: none; flex-direction: column; gap: .5rem;
+    }
+    .mobile-menu.is-open { display: flex; }
+    .mobile-menu a { font-family: var(--font-head); font-weight: 800; font-size: 2.25rem; letter-spacing: -0.03em; text-decoration: none; padding: .35rem 0; border-bottom: 1px solid var(--line); }
+    .mobile-menu .btn { margin-top: 1.5rem; font-family: var(--font-body); font-size: 1rem; letter-spacing: 0; border-bottom: 0; }
+
+    /* ===== Hero ===== */
+    .hero { padding: 10rem 0 4rem; position: relative; overflow: hidden; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .6rem; padding: .4rem .9rem .4rem .45rem;
+      border: 1px solid var(--line); background: #fff; border-radius: 999px; font-size: .9rem; font-weight: 500; color: var(--muted);
+    }
+    .hero-badge .dot { width: 26px; height: 26px; border-radius: 999px; background: var(--accent-soft); display: grid; place-items: center; }
+    .hero-badge .dot::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+    .hero h1 { font-size: var(--type-giant); font-weight: 900; letter-spacing: -0.055em; margin: 1.75rem 0 2rem; line-height: .92; }
+    .hero h1 .line { display: block; }
+    .hero h1 .hl { position: relative; white-space: nowrap; color: var(--ink); isolation: isolate; }
+    .hero h1 .hl::after {
+      content: ""; position: absolute; left: -.04em; right: -.04em; bottom: .08em; height: .28em;
+      background: var(--accent); z-index: -1; border-radius: .08em;
+      transform-origin: left; animation: underline 1s .5s var(--ease) both;
+    }
+    @keyframes underline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .hero h1 .outline { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+
+    .hero-bottom { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: end; }
+    .hero-lead { font-size: clamp(1.125rem, 1.6vw, 1.3rem); color: var(--muted); max-width: 34ch; }
+    .hero-lead strong { color: var(--ink); font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+    .stat { padding: 1.25rem 1rem 0 0; }
+    .stat + .stat { padding-left: 1rem; border-left: 1px solid var(--line); }
+    .stat b { display: block; white-space: nowrap; font-family: var(--font-head); font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+    .stat span { font-size: .9rem; color: var(--muted); }
+
+    /* ===== Marquee ===== */
+    .marquee { background: var(--ink); color: #fff; overflow: hidden; padding: 1.1rem 0; transform: rotate(-1.2deg); margin: 3rem -1rem 0; }
+    .marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+    .marquee-group { display: flex; align-items: center; gap: 2.25rem; padding-right: 2.25rem; }
+    .marquee-group span { font-family: var(--font-head); font-weight: 800; font-size: clamp(1.25rem, 2.6vw, 2rem); letter-spacing: -0.02em; white-space: nowrap; }
+    .marquee-group i { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; transform: rotate(45deg); flex-shrink: 0; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ===== Sections ===== */
+    section { padding: clamp(5rem, 10vw, 8rem) 0; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; margin-bottom: 3rem; }
+    .section-head h2 { font-size: var(--type-xl); font-weight: 900; margin-top: 1rem; max-width: 14ch; }
+    .section-head p { color: var(--muted); max-width: 42ch; }
+
+    /* ===== Projects (Portfolio Grid) ===== */
+    .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .filter {
+      min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff;
+      font-weight: 500; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s;
+    }
+    .filter:hover { border-color: var(--ink); }
+    .filter[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .projects { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
+    .project { grid-column: span 3; position: relative; }
+    .project:nth-child(3n+3) { grid-column: span 6; }
+    .project[hidden] { display: none; }
+    .project-link { display: block; text-decoration: none; cursor: pointer; border-radius: var(--radius); }
+    .project-visual {
+      position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden;
+      display: grid; place-items: center; padding: 8% 10% 0; align-items: end;
+    }
+    .project:nth-child(3n+3) .project-visual { aspect-ratio: 21 / 9; padding-inline: 18%; }
+    .browser {
+      width: 100%; height: 88%; background: #fff; border-radius: 12px 12px 0 0; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35);
+      overflow: hidden; transition: transform .45s var(--ease);
+    }
+    .project-link:hover .browser, .project-link:focus-visible .browser { transform: translateY(-10px); }
+    .browser-bar { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #F3F3EF; border-bottom: 1px solid #E8E8E2; }
+    .browser-bar i { width: 8px; height: 8px; border-radius: 99px; background: #D4D4CF; }
+    .browser-body { padding: 7% 8%; height: calc(100% - 26px); display: grid; grid-template-rows: auto auto 1fr; gap: 6%; }
+    .mock-title { font-family: var(--font-head); font-weight: 900; font-size: clamp(1rem, 2.4vw, 1.9rem); letter-spacing: -0.04em; line-height: 1; }
+    .mock-lines { display: grid; gap: 6px; }
+    .mock-lines i { height: 6px; border-radius: 9px; background: #E7E7E2; }
+    .mock-lines i:nth-child(2) { width: 70%; }
+    .mock-blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; }
+    .mock-blocks i { border-radius: 8px; }
+
+    .project-overlay {
+      position: absolute; top: 1rem; right: 1rem; width: 52px; height: 52px; border-radius: 999px; background: var(--ink); color: #fff;
+      display: grid; place-items: center; opacity: 0; transform: scale(.8); transition: opacity .25s var(--ease), transform .25s var(--ease);
+    }
+    .project-link:hover .project-overlay, .project-link:focus-visible .project-overlay { opacity: 1; transform: scale(1); }
+    .project-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem .25rem 0; }
+    .project-meta h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+    .project-meta p { color: var(--muted); font-size: .95rem; }
+    .tag { font-size: .8125rem; font-weight: 600; padding: .3rem .75rem; border-radius: 999px; background: #EFEFEA; white-space: nowrap; }
+
+    /* ===== Services ===== */
+    .services-section { background: var(--dark); color: #fff; border-radius: 40px; margin-inline: .75rem; }
+    .services-section .eyebrow, .services-section .section-head p { color: var(--dark-muted); }
+    .services { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: #26262C; border: 1px solid #26262C; border-radius: var(--radius); overflow: hidden; }
+    .service { background: var(--dark); padding: clamp(1.75rem, 3vw, 2.5rem); display: grid; gap: 1rem; align-content: start; transition: background-color .25s var(--ease); }
+    .service:hover { background: #141419; }
+    .service-top { display: flex; justify-content: space-between; align-items: center; }
+    .service-icon { width: 56px; height: 56px; border-radius: 16px; background: var(--accent); color: var(--ink); display: grid; place-items: center; }
+    .service-num { font-family: var(--font-head); font-weight: 800; color: #52525B; }
+    .service h3 { font-size: 1.75rem; font-weight: 800; }
+    .service p { color: var(--dark-muted); }
+    .service ul { list-style: none; padding: 0; margin: .25rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+    .service li { font-size: .85rem; padding: .3rem .75rem; border: 1px solid #33333A; border-radius: 999px; color: #D4D4D8; }
+
+    /* ===== Process ===== */
+    .process { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; counter-reset: step; }
+    .step { padding: 1.75rem 1.5rem 2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: border-color .25s, box-shadow .25s; }
+    .step:hover { border-color: var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+    .step-num { font-family: var(--font-head); font-weight: 900; font-size: 3.5rem; line-height: 1; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+    .step h3 { font-size: 1.35rem; font-weight: 800; margin: 1.25rem 0 .5rem; letter-spacing: -0.02em; }
+    .step p { color: var(--muted); font-size: .98rem; }
+    .step .duration { display: inline-block; margin-top: 1rem; font-size: .8125rem; font-weight: 600; color: var(--accent-ink); }
+
+    /* ===== Offers ===== */
+    .offers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: stretch; }
+    .offer { display: flex; flex-direction: column; gap: 1.25rem; padding: 2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+    .offer.featured { background: var(--accent-soft); border: 2px solid var(--ink); position: relative; }
+    .offer .badge { position: absolute; top: -14px; left: 2rem; background: var(--ink); color: #fff; font-size: .8125rem; font-weight: 600; padding: .3rem .85rem; border-radius: 999px; }
+    .offer h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .offer .desc { color: var(--muted); font-size: .98rem; }
+    .price { font-family: var(--font-head); font-weight: 900; font-size: 2.75rem; letter-spacing: -0.04em; line-height: 1; }
+    .price small { display: block; font-family: var(--font-body); font-size: .85rem; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-bottom: .35rem; }
+    .offer ul { list-style: none; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .65rem; flex: 1; }
+    .offer.featured ul { border-color: rgba(11, 11, 15, .15); }
+    .offer li { display: flex; gap: .6rem; align-items: flex-start; font-size: .98rem; }
+    .offer li .icon { color: var(--accent-ink); margin-top: 3px; }
+    .offer .btn { width: 100%; }
+
+    /* ===== FAQ ===== */
+    .faq-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start; }
+    .faq-layout .section-head { margin: 0; position: sticky; top: 120px; }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      padding: 1.5rem 0; font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; letter-spacing: -0.01em; min-height: 44px;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary .icon { transition: transform .25s var(--ease); }
+    .faq details[open] summary .icon { transform: rotate(45deg); }
+    .faq details p { color: var(--muted); padding: 0 2.5rem 1.5rem 0; max-width: 65ch; }
+
+    /* ===== Contact ===== */
+    .contact { background: var(--accent); border-radius: 40px; margin-inline: .75rem; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    .contact h2 { font-size: var(--type-xl); font-weight: 900; margin: 1rem 0 1.5rem; }
+    .contact .eyebrow { color: var(--ink); }
+    .contact .eyebrow::before { background: var(--ink); }
+    .contact-lead { font-size: 1.15rem; max-width: 36ch; }
+    .contact-direct { margin-top: 2.5rem; display: grid; gap: .75rem; }
+    .contact-direct a { display: inline-flex; align-items: center; gap: .75rem; font-weight: 600; text-decoration: none; min-height: 44px; width: fit-content; border-bottom: 2px solid transparent; transition: border-color .2s; }
+    .contact-direct a:hover { border-color: var(--ink); }
+
+    .form { background: var(--surface); border-radius: var(--radius); padding: clamp(1.5rem, 3vw, 2.25rem); display: grid; gap: 1.1rem; border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field { display: grid; gap: .4rem; }
+    .field label { font-weight: 600; font-size: .95rem; }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 48px; padding: .75rem 1rem; border: 1.5px solid #CFCFC8; border-radius: var(--radius-sm); background: #fff;
+      font-size: 1rem; transition: border-color .2s, box-shadow .2s;
+    }
+    .field textarea { min-height: 120px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .field [aria-invalid="true"] { border-color: #B91C1C; }
+    .error { color: #B91C1C; font-size: .875rem; min-height: 1.2em; }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; margin: 0; }
+    .chips legend { font-weight: 600; font-size: .95rem; margin-bottom: .5rem; }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid #CFCFC8; cursor: pointer; font-size: .95rem; transition: background-color .2s, border-color .2s, color .2s; }
+    .chip span:hover { border-color: var(--ink); }
+    .chip input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .chip input:focus-visible + span { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+    .form .btn { width: 100%; }
+    .form-success { display: none; text-align: center; padding: 2rem 1rem; }
+    .form-success.is-visible { display: grid; gap: .75rem; justify-items: center; }
+    .form-success .service-icon { margin-bottom: .5rem; }
+    .form-success h3 { font-size: 1.75rem; font-weight: 900; }
+    .form-success p { color: var(--muted); }
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 99px; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Footer ===== */
+    footer { padding: 5rem 0 2.5rem; }
+    .footer-big { font-family: var(--font-head); font-weight: 900; font-size: clamp(4rem, 17vw, 15rem); letter-spacing: -0.07em; line-height: .8; margin-bottom: 3rem; }
+    .footer-big span { color: var(--accent); }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+    .footer-row ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+    .footer-row a { text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; transition: color .2s; }
+    .footer-row a:hover { color: var(--ink); }
+
+    /* ===== Scroll reveal ===== */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .no-js .reveal { opacity: 1; transform: none; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .process { grid-template-columns: repeat(2, 1fr); }
+      .offers { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; }
+      .offer.featured { margin-top: .75rem; }
+    }
+    @media (max-width: 880px) {
+      .nav-links, .nav .btn { display: none; }
+      .menu-toggle { display: grid; }
+      .hero-bottom, .contact-grid, .faq-layout { grid-template-columns: 1fr; }
+      .faq-layout .section-head { position: static; }
+      .services { grid-template-columns: 1fr; }
+      .project, .project:nth-child(3n+3) { grid-column: span 6; }
+      .project:nth-child(3n+3) .project-visual { aspect-ratio: 4 / 3; padding-inline: 10%; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding-top: 8rem; }
+      .hero h1 .outline { -webkit-text-stroke-width: 1.5px; }
+      .process { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .stat b { font-size: 1.75rem; }
+      .services-section, .contact { border-radius: 28px; margin-inline: .5rem; }
+      .project-overlay { opacity: 1; transform: none; width: 44px; height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .marquee-track { animation: none; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="no-js">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <!-- Icon sprite (Lucide-style, 24×24) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  </svg>
+
+  <!-- ===== Navigation ===== -->
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#top" class="logo" aria-label="Hy studio, retour en haut">
+        <span class="logo-mark" aria-hidden="true">Hy</span>Hy studio
+      </a>
+      <ul class="nav-links">
+        <li><a href="#projets">Projets</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#methode">Méthode</a></li>
+        <li><a href="#offres">Offres</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a href="#contact" class="btn btn-primary">Démarrer un projet <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Ouvrir le menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#projets">Projets</a>
+    <a href="#services">Services</a>
+    <a href="#methode">Méthode</a>
+    <a href="#offres">Offres</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact" class="btn btn-primary">Démarrer un projet</a>
+  </div>
+
+  <main id="main">
+    <!-- ===== Hero ===== -->
+    <div id="top" class="hero">
+      <div class="container">
+        <p class="hero-badge reveal"><span class="dot" aria-hidden="true"></span>Disponibles pour de nouveaux projets</p>
+        <h1 class="reveal">
+          <span class="line">Des sites qui</span>
+          <span class="line"><span class="hl">marquent</span> <span class="outline">les</span></span>
+          <span class="line">esprits.</span>
+        </h1>
+        <div class="hero-bottom">
+          <div class="reveal">
+            <p class="hero-lead"><strong>Hy studio</strong> conçoit et développe des sites internet sur mesure, beaux, rapides et pensés pour transformer vos visiteurs en clients.</p>
+            <div class="hero-actions">
+              <a href="#contact" class="btn btn-primary">Parlons de votre projet <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a href="#projets" class="btn btn-ghost">Voir nos réalisations</a>
+            </div>
+          </div>
+          <dl class="stats reveal">
+            <div class="stat"><dt class="sr-only">Projets livrés</dt><dd style="margin:0"><b>40+</b><span>sites livrés</span></dd></div>
+            <div class="stat"><dt class="sr-only">Score de performance</dt><dd style="margin:0"><b>95+</b><span>score Lighthouse</span></dd></div>
+            <div class="stat"><dt class="sr-only">Délai moyen</dt><dd style="margin:0"><b>4 sem.</b><span>délai moyen</span></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-group"><span>Sites vitrines</span><i></i><span>E-commerce</span><i></i><span>Webdesign</span><i></i><span>Applications web</span><i></i><span>SEO</span><i></i><span>Maintenance</span><i></i></div>
+          <div class="marquee-group"><span>Sites vitrines</span><i></i><span>E-commerce</span><i></i><span>Webdesign</span><i></i><span>Applications web</span><i></i><span>SEO</span><i></i><span>Maintenance</span><i></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Projets ===== -->
+    <section id="projets" aria-labelledby="projets-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Réalisations</span>
+            <h2 id="projets-title">Le travail parle pour nous.</h2>
+          </div>
+          <div class="filters" role="group" aria-label="Filtrer les projets">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">Tous</button>
+            <button class="filter" type="button" data-filter="vitrine" aria-pressed="false">Vitrine</button>
+            <button class="filter" type="button" data-filter="ecommerce" aria-pressed="false">E-commerce</button>
+            <button class="filter" type="button" data-filter="app" aria-pressed="false">Application</button>
+          </div>
+        </div>
+
+        <ul class="projects" role="list" style="list-style:none;margin:0;padding:0">
+          <li class="project reveal" data-cat="ecommerce">
+            <a class="project-link" href="#contact" aria-label="Maison Lune, boutique en ligne de boulangerie artisanale">
+              <div class="project-visual" style="background:#F9D9C4" aria-hidden="true">
+                <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div>
+                  <div class="browser-body"><div class="mock-title" style="color:#7C2D12">Pain, beurre<br>&amp; douceur.</div><div class="mock-lines"><i></i><i></i></div><div class="mock-blocks"><i style="background:#FDBA74"></i><i style="background:#FED7AA"></i><i style="background:#FB923C"></i></div></div>
+                </div>
+                <span class="project-overlay"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+              <div class="project-meta"><div><h3>Maison Lune</h3><p>Boulangerie artisanale · Click &amp; collect</p></div><span class="tag">E-commerce</span></div>
+            </a>
+          </li>
+
+          <li class="project reveal" data-cat="vitrine">
+            <a class="project-link" href="#contact" aria-label="Atlas Conseil, site vitrine de cabinet de conseil">
+              <div class="project-visual" style="background:#C7D2FE" aria-hidden="true">
+                <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div>
+                  <div class="browser-body"><div class="mock-title" style="color:#1E1B4B">Décider<br>avec clarté.</div><div class="mock-lines"><i></i><i></i></div><div class="mock-blocks"><i style="background:#A5B4FC"></i><i style="background:#818CF8"></i><i style="background:#E0E7FF"></i></div></div>
+                </div>
+                <span class="project-overlay"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+              <div class="project-meta"><div><h3>Atlas Conseil</h3><p>Cabinet de conseil · Refonte &amp; SEO</p></div><span class="tag">Vitrine</span></div>
+            </a>
+          </li>
+
+          <li class="project reveal" data-cat="app">
+            <a class="project-link" href="#contact" aria-label="Nordik Yoga, application de réservation de cours">
+              <div class="project-visual" style="background:#0B0B0F" aria-hidden="true">
+                <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div>
+                  <div class="browser-body"><div class="mock-title" style="color:#0F766E">Réservez votre cours en 2 clics.</div><div class="mock-lines"><i></i><i></i></div><div class="mock-blocks"><i style="background:#99F6E4"></i><i style="background:#5EEAD4"></i><i style="background:#CCFBF1"></i></div></div>
+                </div>
+                <span class="project-overlay" style="background:var(--accent);color:var(--ink)"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+              <div class="project-meta"><div><h3>Nordik Yoga</h3><p>Studio de yoga · Réservation &amp; paiement en ligne</p></div><span class="tag">Application</span></div>
+            </a>
+          </li>
+
+          <li class="project reveal" data-cat="ecommerce">
+            <a class="project-link" href="#contact" aria-label="Verdure, boutique en ligne de plantes d'intérieur">
+              <div class="project-visual" style="background:#BBF7D0" aria-hidden="true">
+                <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div>
+                  <div class="browser-body"><div class="mock-title" style="color:#14532D">Un peu de vert<br>chez vous.</div><div class="mock-lines"><i></i><i></i></div><div class="mock-blocks"><i style="background:#86EFAC"></i><i style="background:#4ADE80"></i><i style="background:#DCFCE7"></i></div></div>
+                </div>
+                <span class="project-overlay"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+              <div class="project-meta"><div><h3>Verdure</h3><p>Plantes d'intérieur · Boutique Shopify</p></div><span class="tag">E-commerce</span></div>
+            </a>
+          </li>
+
+          <li class="project reveal" data-cat="vitrine">
+            <a class="project-link" href="#contact" aria-label="Kairos Avocats, site vitrine de cabinet d'avocats">
+              <div class="project-visual" style="background:#FDE68A" aria-hidden="true">
+                <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div>
+                  <div class="browser-body"><div class="mock-title" style="color:#451A03">Le droit,<br>sans détour.</div><div class="mock-lines"><i></i><i></i></div><div class="mock-blocks"><i style="background:#FCD34D"></i><i style="background:#FBBF24"></i><i style="background:#FEF3C7"></i></div></div>
+                </div>
+                <span class="project-overlay"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+              <div class="project-meta"><div><h3>Kairos Avocats</h3><p>Cabinet d'avocats · Site vitrine</p></div><span class="tag">Vitrine</span></div>
+            </a>
+          </li>
+
+          <li class="project reveal" data-cat="app">
+            <a class="project-link" href="#contact" aria-label="Flotte, tableau de bord de gestion de flotte">
+              <div class="project-visual" style="background:var(--accent)" aria-hidden="true">
+                <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div>
+                  <div class="browser-body"><div class="mock-title" style="color:#0B0B0F">Toute votre flotte, en un coup d'œil.</div><div class="mock-lines"><i></i><i></i></div><div class="mock-blocks"><i style="background:#F9A8D4"></i><i style="background:#0B0B0F"></i><i style="background:#FCE7F3"></i></div></div>
+                </div>
+                <span class="project-overlay"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+              <div class="project-meta"><div><h3>Flotte</h3><p>Logistique · Tableau de bord sur mesure</p></div><span class="tag">Application</span></div>
+            </a>
+          </li>
+        </ul>
+        <p class="sr-only" aria-live="polite" id="filter-status"></p>
+      </div>
+    </section>
+
+    <!-- ===== Services ===== -->
+    <section id="services" class="services-section" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Services</span>
+            <h2 id="services-title">Tout ce qu'il faut pour briller en ligne.</h2>
+          </div>
+          <p>De la première maquette à la mise en ligne, et bien après. Un seul interlocuteur, une équipe qui s'engage sur le résultat.</p>
+        </div>
+
+        <div class="services">
+          <article class="service reveal">
+            <div class="service-top"><span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span><span class="service-num" aria-hidden="true">01</span></div>
+            <h3>Sites vitrines</h3>
+            <p>Un site qui présente votre activité avec caractère et donne envie de vous contacter.</p>
+            <ul><li>Webdesign sur mesure</li><li>Responsive</li><li>CMS simple</li></ul>
+          </article>
+          <article class="service reveal">
+            <div class="service-top"><span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="service-num" aria-hidden="true">02</span></div>
+            <h3>E-commerce</h3>
+            <p>Des boutiques en ligne fluides, du catalogue au paiement, pour vendre sans friction.</p>
+            <ul><li>Shopify</li><li>WooCommerce</li><li>Paiement sécurisé</li></ul>
+          </article>
+          <article class="service reveal">
+            <div class="service-top"><span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span><span class="service-num" aria-hidden="true">03</span></div>
+            <h3>Identité &amp; UX/UI</h3>
+            <p>Logo, charte graphique et parcours utilisateur pensés pour être clairs et mémorables.</p>
+            <ul><li>Branding</li><li>Maquettes Figma</li><li>Design system</li></ul>
+          </article>
+          <article class="service reveal">
+            <div class="service-top"><span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></span><span class="service-num" aria-hidden="true">04</span></div>
+            <h3>SEO &amp; performance</h3>
+            <p>Un site rapide, bien référencé et accessible, qui remonte dans Google et y reste.</p>
+            <ul><li>SEO technique</li><li>Core Web Vitals</li><li>Maintenance</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Méthode ===== -->
+    <section id="methode" aria-labelledby="methode-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Méthode</span>
+            <h2 id="methode-title">Simple, clair, sans surprise.</h2>
+          </div>
+          <p>Quatre étapes, des points réguliers et un planning tenu. Vous savez toujours où en est votre projet.</p>
+        </div>
+        <ol class="process" role="list" style="list-style:none;margin:0;padding:0">
+          <li class="step reveal"><span class="step-num" aria-hidden="true">01</span><h3>Découverte</h3><p>On échange sur vos objectifs, votre cible et vos envies pour cadrer le projet.</p><span class="duration">Semaine 1</span></li>
+          <li class="step reveal"><span class="step-num" aria-hidden="true">02</span><h3>Design</h3><p>Maquettes interactives de vos pages clés, ajustées avec vous jusqu'à validation.</p><span class="duration">Semaines 1–2</span></li>
+          <li class="step reveal"><span class="step-num" aria-hidden="true">03</span><h3>Développement</h3><p>Intégration soignée, optimisée pour la vitesse, le mobile et le référencement.</p><span class="duration">Semaines 2–4</span></li>
+          <li class="step reveal"><span class="step-num" aria-hidden="true">04</span><h3>Lancement</h3><p>Mise en ligne, formation à la gestion du contenu et suivi des premiers résultats.</p><span class="duration">Semaine 4</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== Offres ===== -->
+    <section id="offres" aria-labelledby="offres-title" style="padding-top:0">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Offres</span>
+            <h2 id="offres-title">Un format pour chaque ambition.</h2>
+          </div>
+          <p>Des tarifs transparents pour démarrer. Chaque projet fait l'objet d'un devis détaillé et gratuit.</p>
+        </div>
+        <div class="offers">
+          <article class="offer reveal">
+            <h3>Essentiel</h3>
+            <p class="desc">Pour lancer votre présence en ligne avec un site professionnel.</p>
+            <p class="price"><small>À partir de</small>1 500 €</p>
+            <ul>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Site one-page ou 5 pages</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Design responsive</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>SEO de base</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Formulaire de contact</li>
+            </ul>
+            <a href="#contact" class="btn btn-ghost" data-offer="Essentiel">Choisir Essentiel</a>
+          </article>
+          <article class="offer featured reveal">
+            <span class="badge">Le plus choisi</span>
+            <h3>Croissance</h3>
+            <p class="desc">Pour les marques qui veulent un site sur mesure qui convertit.</p>
+            <p class="price"><small>À partir de</small>3 900 €</p>
+            <ul>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Jusqu'à 12 pages sur mesure</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Maquettes Figma + animations</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>CMS pour gérer vos contenus</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>SEO avancé &amp; analytics</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>3 mois de maintenance offerts</li>
+            </ul>
+            <a href="#contact" class="btn btn-primary" data-offer="Croissance">Choisir Croissance</a>
+          </article>
+          <article class="offer reveal">
+            <h3>Boutique</h3>
+            <p class="desc">Pour vendre en ligne avec une boutique performante.</p>
+            <p class="price"><small>À partir de</small>5 900 €</p>
+            <ul>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>E-commerce Shopify ou WooCommerce</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Fiches produits optimisées</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Paiement &amp; livraison configurés</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Formation à la gestion</li>
+            </ul>
+            <a href="#contact" class="btn btn-ghost" data-offer="Boutique">Choisir Boutique</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
+      <div class="container faq-layout">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">FAQ</span>
+            <h2 id="faq-title">Vos questions, nos réponses.</h2>
+          </div>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>Combien de temps faut-il pour créer un site&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Comptez en moyenne 3 à 6 semaines selon la taille du projet. Un planning précis vous est communiqué dès la validation du devis.</p>
+          </details>
+          <details>
+            <summary>Pourrai-je modifier mon site moi-même&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Oui. Nous installons un CMS simple et vous formons à son utilisation pour que vous puissiez mettre à jour textes, images et produits en toute autonomie.</p>
+          </details>
+          <details>
+            <summary>Le référencement (SEO) est-il inclus&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Toutes nos offres incluent les bases du SEO technique : structure, balises, vitesse et accessibilité. L'offre Croissance ajoute un travail de mots-clés et le suivi analytics.</p>
+          </details>
+          <details>
+            <summary>Proposez-vous la maintenance après la mise en ligne&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Oui, nous proposons des forfaits de maintenance mensuels : mises à jour, sauvegardes, sécurité et petites évolutions.</p>
+          </details>
+          <details>
+            <summary>Comment se passe le paiement&nbsp;?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Un acompte de 40 % au démarrage, 30 % à la validation des maquettes et le solde à la mise en ligne.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <span class="eyebrow">Contact</span>
+          <h2 id="contact-title">Un projet en tête&nbsp;? <span style="white-space:nowrap">Parlons-en.</span></h2>
+          <p class="contact-lead">Racontez-nous votre idée en quelques lignes. On vous répond sous 24 h ouvrées avec une première proposition.</p>
+          <div class="contact-direct">
+            <a href="mailto:hello@hy-studio.fr"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>hello@hy-studio.fr</a>
+            <a href="#contact-form"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Réserver un appel de 30 min</a>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <form class="form" id="contact-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="name">Nom</label>
+                <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+                <p class="error" id="name-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
+                <p class="error" id="email-error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <fieldset class="chips">
+              <legend>Type de projet</legend>
+              <label class="chip"><input type="radio" name="type" value="Site vitrine" checked><span>Site vitrine</span></label>
+              <label class="chip"><input type="radio" name="type" value="E-commerce"><span>E-commerce</span></label>
+              <label class="chip"><input type="radio" name="type" value="Refonte"><span>Refonte</span></label>
+              <label class="chip"><input type="radio" name="type" value="Autre"><span>Autre</span></label>
+            </fieldset>
+
+            <div class="field">
+              <label for="budget">Budget estimé</label>
+              <select id="budget" name="budget">
+                <option value="">Je ne sais pas encore</option>
+                <option>Moins de 2 000 €</option>
+                <option>2 000 – 5 000 €</option>
+                <option>5 000 – 10 000 €</option>
+                <option>Plus de 10 000 €</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="message">Votre projet</label>
+              <textarea id="message" name="message" required aria-describedby="message-error" placeholder="Objectifs, délais, sites que vous aimez…"></textarea>
+              <p class="error" id="message-error" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Envoyer ma demande <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </form>
+
+          <div class="form form-success" id="form-success" role="status" tabindex="-1">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h3>Merci, message reçu !</h3>
+            <p>Nous revenons vers vous sous 24 h ouvrées.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer>
+    <div class="container">
+      <p class="footer-big" aria-hidden="true">Hy<span>.</span>studio</p>
+      <div class="footer-row">
+        <p>© <span id="year">2026</span> Hy studio — Studio de création de sites internet</p>
+        <ul>
+          <li><a href="#projets">Projets</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#top">Mentions légales</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.body.classList.remove('no-js');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Navbar shadow on scroll
+    const nav = document.querySelector('.nav');
+    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Mobile menu
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+    const setMenu = (open) => {
+      menu.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      toggle.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu');
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); toggle.focus(); } });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      reveals.forEach(el => el.classList.add('is-visible'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      reveals.forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(el); });
+    }
+
+    // Project filters
+    const filters = document.querySelectorAll('.filter');
+    const projects = document.querySelectorAll('.project');
+    const status = document.getElementById('filter-status');
+    filters.forEach(btn => btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter;
+      filters.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      let count = 0;
+      projects.forEach(p => {
+        const show = cat === 'all' || p.dataset.cat === cat;
+        p.hidden = !show;
+        if (show) { count++; p.classList.add('is-visible'); }
+      });
+      status.textContent = `${count} projet${count > 1 ? 's' : ''} affiché${count > 1 ? 's' : ''}`;
+    }));
+
+    // Offer buttons prefill the message
+    document.querySelectorAll('[data-offer]').forEach(btn => btn.addEventListener('click', () => {
+      const msg = document.getElementById('message');
+      if (!msg.value) msg.value = `Bonjour, je suis intéressé·e par l'offre ${btn.dataset.offer}. `;
+    }));
+
+    // Contact form validation (front-end only: connect to your backend or a form service)
+    const form = document.getElementById('contact-form');
+    const success = document.getElementById('form-success');
+    const rules = {
+      name: v => v.trim().length >= 2 || 'Indiquez votre nom.',
+      email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'Indiquez une adresse e-mail valide.',
+      message: v => v.trim().length >= 10 || 'Décrivez votre projet en quelques mots (10 caractères minimum).'
+    };
+    const validate = (field) => {
+      const result = rules[field.name](field.value);
+      const err = document.getElementById(`${field.name}-error`);
+      const ok = result === true;
+      field.setAttribute('aria-invalid', String(!ok));
+      err.textContent = ok ? '' : result;
+      return ok;
+    };
+    Object.keys(rules).forEach(name => {
+      const field = form.elements[name];
+      field.addEventListener('blur', () => { if (field.value) validate(field); });
+      field.addEventListener('input', () => { if (field.getAttribute('aria-invalid') === 'true') validate(field); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = Object.keys(rules).map(n => form.elements[n]);
+      const results = fields.map(validate);
+      const firstInvalid = fields[results.indexOf(false)];
+      if (firstInvalid) { firstInvalid.focus(); return; }
+
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Envoi en cours…';
+      setTimeout(() => {
+        form.style.display = 'none';
+        success.classList.add('is-visible');
+        success.focus();
+      }, 900);
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
